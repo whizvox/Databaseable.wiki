@@ -9,13 +9,26 @@ Databaseable is more a personal project, but essentially, it's a database creato
 
 ### The Codec System
 
-One of the main goals for Databaseable was to create a very small barrier between encoding and writing and reading and decoding. I decided to use Java NIO's ByteBuffers to do this, since they allow for easy writing and reading on both the end user's side and the core library's side, making for nice, clean code.
+One of the main goals for Databaseable was to create a very small barrier between encoding and writing and reading and decoding. I decided to use my own custom `ByteWriter` and `ByteReader` classes which provide lower-level support for reading from `InputStream`s and writing to `OutputStream`s, since Java NIO's `ByteBuffer` does not provide what I need. 
 
-The standard save format saves and reads all primitive numbers directly from bytes. With proper configuration of a database, the end user will have little to do with this other than specifying the data types of each column. With other more complex objects, such as lists and arrays, we have to do something different. Here's how a list is stored on disc:
+The goal of the codec system is to avoid creating any new objects if necessary, even when working with strings. I decided to use a super-simple encoding method for strings, which I call `str8` and `str16` (possibly renamed to `str` and `str2` in the future). `str8` simply treats the characters as bytes and writes those directly. `str16` writes the individual chars (hence _16_, as in 16-bit). This makes for very quick reading and writing, as other encoding options, like `UTF8`, do some fancy magic with the bits and is harder overall to easily decode.
 
-`[int][byte...]` 
+### Testing
+
+**CPU Timing**
+
+As of right now, I actually can't find anything other the read and write methods in the `InputStream` and `OutputStream` classes taking any measurable amount of time to execute. This means that the read and writing speeds of databases are based mostly (like 99%) on the read and write speeds of your disk and operating system.
+
+For a solid comparison, though, I'll use my system. I'm using the `whizvox.databaseable.test.Demo` class for this.
+
+* Operating System: Windows 10
+* Disk: 1 TB HDD
+* RAM: 16 GB
+* CPU: 8-Core AMD FX6300 @ 3.6 GHz
+
+[Memory testing coming soon]
 
 ### Future Goals
 
-* [High Priority] Implement a query system, like SQL with remote connection (possibly with Netty 5)
+* [High Priority] Implement a query system, like SQL's, with remote connection (possibly with Netty 5)
 * [Low Priority] Port to other languages (i.e. Python, C++)
